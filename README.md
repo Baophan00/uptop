@@ -122,3 +122,7 @@ mainnet runbook and a publish checklist.
 See [SECURITY.md](SECURITY.md). No key material is part of this repository; the deployed
 web app carries a client-side key only for rate limits, and the contract holds no
 upgrade rights beyond the additive policy described above.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE).
