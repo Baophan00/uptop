@@ -1,0 +1,30 @@
+[package]
+name = "memelaunchpad"
+version = "0.1.0"
+authors = ["Lumo"]
+# The Mainnet build: same package as the testnet lineage, with one difference —
+# a graduated coin's liquidity is handed to ThalaSwap V2 instead of the
+# self-hosted swap venue, so the pool is routable by aggregators (Panora and the
+# rest) the moment it exists. Upgrades are additive only.
+upgrade_policy = "compatible"
+
+[addresses]
+memelaunchpad = "_"
+# The external AMM a sold-out coin is handed to. Fixed here rather than passed on
+# the command line: on Mainnet there is exactly one right answer, and a typo
+# would send a coin's liquidity to the wrong place.
+#   ThalaSwap V2  0x007730cd28ee1cdc9e999336cbc430f99e7c44397c0aa77516f6f23a78559bb5
+thalaswap_v2 = "0x7730cd28ee1cdc9e999336cbc430f99e7c44397c0aa77516f6f23a78559bb5"
+
+[dependencies]
+# ThalaSwap V2's published interface. It is a stub on purpose: the functions are
+# declared with the real signatures and abort when run, so this package compiles
+# against the ABI without a copy of their logic. Everything below the entry call
+# is theirs; what our tests can cover offline is our own half.
+ThalaSwapV2 = { local = "vendor/thalaswap" }
+AptosFramework = { git = "https://github.com/aptos-labs/aptos-core.git", subdir = "aptos-move/framework/aptos-framework", rev = "aptos-framework-v1.9.0" }
+AptosStdlib = { git = "https://github.com/aptos-labs/aptos-core.git", subdir = "aptos-move/framework/aptos-stdlib", rev = "aptos-framework-v1.9.0" }
+MoveStdlib = { git = "https://github.com/aptos-labs/aptos-core.git", subdir = "aptos-move/framework/move-stdlib", rev = "aptos-framework-v1.9.0" }
+
+[dev-dependencies]
+AptosFramework = { git = "https://github.com/aptos-labs/aptos-core.git", subdir = "aptos-move/framework/aptos-framework", rev = "aptos-framework-v1.9.0" }

@@ -1,0 +1,11 @@
+[package]
+name = "ThalaSwapV2"
+version = "1.0.0"
+
+[addresses]
+thalaswap_v2 = "0xdc2f9c69c2c5b17089471cef62c21abc8f51fcc28fe513fa6ecf18867e71376e"
+
+[dependencies.AptosFramework]
+git = "https://github.com/aptos-labs/aptos-core.git"
+rev = "aptos-framework-v1.9.0"
+subdir = "aptos-move/framework/aptos-framework"

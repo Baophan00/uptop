@@ -1,0 +1,2199 @@
+@import "tailwindcss";
+
+/* ============================================================
+   UPTOP — visual language follows aptoslabs.com
+   F37 Zagma is the typeface on aptoslabs.com and is a licensed commercial
+   family, so it cannot be embedded here. Archivo (SIL OFL) is the closest
+   open substitute: a grotesque/geometric hybrid whose width axis reproduces
+   the Expanded/Wide cuts that site relies on. DM Mono is what aptoslabs.com
+   uses for monospace and is free.
+   The fonts are linked from layout.tsx, not @import-ed here: Tailwind v4
+   bundles this file through Lightning CSS, which drops remote @import rules,
+   so an @import silently loaded nothing.
+   ============================================================ */
+
+:root {
+  --sidebar-w: 16rem;
+
+  /* Near-black surfaces, near-white type. Monochrome, like the reference. */
+  --bg: #121212;
+  --bg-elevated: #1A1A1A;
+  --card: #171717;
+  --card-hover: #202020;
+  --border: #2A2A2A;
+  --border-subtle: #1F1F1F;
+
+  /* Typography */
+  --text: #F7F7F7;
+  --text-muted: #A0A0A0;
+  --text-dim: #6E6E6E;
+
+  /* Accent is white. The reference site carries no brand hue, and a second
+     colour here only fights it. Green/red stay for trade direction. */
+  --primary: #F7F7F7;
+  --primary-hover: #FFFFFF;
+  --primary-glow: rgba(247, 247, 247, 0.10);
+  --mint: #DAF6D4;
+  /* Aptos green. The launchpad's "something is here" colour: the inner fill of
+     a bonding-curve bar, and a claim button that has an amount waiting. */
+  --aptos: #D5F9D3;
+  --powder: #BADBEE;
+  --sand: #CCC5A3;
+  --accent: #F7F7F7;
+  --accent-dim: rgba(247, 247, 247, 0.10);
+
+  /* Semantic — up/down colouring */
+  --buy: #35D07F;
+  --sell: #FF5C5C;
+
+  /* Radii — the reference is almost square; 2px, not 12 */
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-lg: 4px;
+
+  /* Spacing rhythm */
+  --section-gap: 6rem;
+
+  /* Font stacks */
+  --font-sans: "Archivo", Helvetica, Arial, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", monospace;
+  --font-display: "Archivo", Helvetica, sans-serif;
+  /* The Archive width axis tops out at 125%, which is the Expanded cut. */
+  --display-stretch: 125%;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+/* Selection must be readable on this dark theme: a near-white highlight with
+   dark text (same inversion the filled buttons use). --primary is #F7F7F7, so
+   the old "background: primary + color: white" painted white on white — the
+   selected text vanished into a solid white block. */
+::selection {
+  background: var(--text);
+  color: var(--bg);
+  text-shadow: none;
+}
+::-moz-selection {
+  background: var(--text);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-dim);
+}
+
+/* ============================================================
+   TYPOGRAPHY — Petra-style modular
+   ============================================================ */
+.font-sans {
+  font-family: var(--font-sans);
+}
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.font-display {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Modular hero type */
+.display-hero {
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* One row, at every width. The headline used to be sized from the viewport
+     (6vw), which knows nothing about the sidebar or the hero's own column: from
+     768px to 1280px the box was narrower than 6vw assumed, so the line wrapped
+     inside the mask on `.line` below and got sliced. It is measured against the
+     column it sits in instead, via the container declared on the hero block.
+     The line measures 12.7em at every size (411px at 32.4px type, 1015px at
+     80px), so 7.5cqw leaves roughly 5% of slack: one row from 280px up, and the
+     type still grows with the column instead of with the window. */
+  font-size: clamp(1.1rem, 7.5cqw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+/* The hero's own column, so the headline can be sized against the space it
+   actually has rather than the window's width. */
+.hero-column {
+  container-type: inline-size;
+}
+
+/* The mainnet note, pulsing so the eye lands on it once the page has settled.
+   Soft rather than on-off: a hard blink beside the headline reads as a broken
+   render. Held still for readers who ask for less motion. */
+.kicker-blink {
+  animation: kickerBlink 2.4s ease-in-out infinite;
+}
+@keyframes kickerBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kicker-blink {
+    animation: none;
+  }
+}
+
+/* The community line under the headline: big enough to be read on the same
+   screen as the headline, small enough to stay a caption under it. No uppercase:
+   APTOS is the only word that carries caps. */
+.hero-built {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.9rem, 2.4vw, 2rem);
+  letter-spacing: -0.02em;
+  color: var(--text-dim);
+}
+@media (max-width: 359px) {
+  .hero-built {
+    font-size: 0.875rem;
+  }
+}
+
+/* The Aptos mark standing in for the O of APTOS: sized in em so it tracks the
+   headline at every width, and sitting on the baseline as the capital it
+   replaces does.
+
+   The artwork in `aptos-mark.svg` is drawn at 60% of the file's own viewBox (the
+   file scales it about the centre), so a box the size of the glyph showed the
+   mark floating with a quarter of its width of empty space on each side, and the
+   word read as APT O S instead of APTOS. The background is therefore scaled up by
+   1/0.6 to fill the box, and the box is set to the font's cap height (0.72em) plus
+   a hair of optical overshoot, the way a round letter sits in a word.
+
+   It also hops. One cycle is 2.4s, of which the last half is spent sitting
+   still, so the headline still reads as type instead of as a blinking toy:
+   crouch, jump, land, one small rebound, then rest. The bounce is on the mark
+   alone, never on the word around it, and it starts after the word has finished
+   rising in (1.1s, which is the 0.9s rise of its own span plus its 0.4s delay
+   less a little) so the two animations do not overlap.
+
+   The amplitude is deliberately small: `.display-hero .line` is a mask with
+   `overflow: hidden`, so a mark that left the line box would be sliced off at
+   the top on the way up. 14% of the mark's own height is what fits inside the
+   leading at every step of the clamp. */
+.hero-o {
+  display: inline-block;
+  width: 0.74em;
+  height: 0.74em;
+  margin: 0 0.015em;
+  vertical-align: -0.03em;
+  background: url("/aptos-mark.svg") center / 166.7% no-repeat;
+  animation: heroBounce 2.4s cubic-bezier(0.33, 0, 0.35, 1) infinite;
+  animation-delay: 1.1s;
+  will-change: transform;
+}
+
+@keyframes heroBounce {
+  0%, 8%, 92%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  /* Crouch before the jump. */
+  12% {
+    transform: translateY(0) scale(1.05, 0.94);
+  }
+  /* Top of the hop, stretched. The travel is capped at 14% of the mark's own
+     height (0.10em of the headline) because the mask above the mark only has
+     0.13em of room: measured 2026-10-13 at an 80px hero, 10.4px of clearance
+     above a 57.6px mark. A taller hop is sliced off at the top. */
+  22% {
+    transform: translateY(-14%) scale(0.97, 1.03);
+  }
+  /* Landing squash. */
+  30% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  /* One small rebound, then still. */
+  36% {
+    transform: translateY(-5%) scale(1, 1);
+  }
+  44% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+.display-hero .line {
+  display: block;
+  overflow: hidden;
+}
+
+.display-hero .line > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(110%);
+  /* Each word lands on its own delay (--d, set per word in the markup), so the
+     headline writes itself in rather than arriving in two solid blocks. */
+  animation: riseIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* The headline reveals itself word by word and stops there: anything extra
+   competes with the words for attention. */
+
+/* Section headings */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.section-subtitle {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* Gradient text */
+.text-gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-uptop {
+  background: linear-gradient(135deg, #a3e635 0%, #6366f1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Gradient text fills its glyphs with a gradient and makes the text colour
+   transparent. Without this, selecting it leaves transparent letters on the
+   highlight — invisible again. Restore an opaque fill while selected. */
+.text-gradient::selection,
+.text-gradient-uptop::selection {
+  background: var(--text);
+  color: var(--bg);
+  -webkit-text-fill-color: var(--bg);
+}
+.text-gradient::-moz-selection,
+.text-gradient-uptop::-moz-selection {
+  background: var(--text);
+  color: var(--bg);
+  -webkit-text-fill-color: var(--bg);
+}
+
+/* ============================================================
+   SURFACES
+   ============================================================ */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+/* The fee destination pill: the Aptos green with the dark text the claim button
+   uses. Only the pill wears it, on a card and in the list table alike, so the
+   fill that means "something is here" on this site marks exactly one thing. */
+.fee-tag {
+  background: var(--aptos);
+  border-color: var(--aptos);
+  color: #0b1a12;
+}
+.panel:hover {
+  border-color: var(--text-dim);
+}
+
+.panel-elevated {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .panel-elevated {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Glass effect for hero */
+.glass {
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(30, 41, 59, 0.5);
+}
+
+[data-theme="light"] .glass {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(226, 232, 240, 0.8);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+/* Every button variant must stand on its own: the markup uses `btn-primary`
+   and `btn-secondary` without the `.btn` base, so the base rules are shared
+   across all variants instead of living only on `.btn`. `appearance: none`
+   is what stops the browser's default chrome (white outset border, square
+   corners) leaking through on a dark surface. */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-accent,
+.btn-ghost,
+.btn-buy,
+.btn-sell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1.5;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.btn:active,
+.btn-primary:active,
+.btn-secondary:active,
+.btn-accent:active,
+.btn-ghost:active,
+.btn-buy:active,
+.btn-sell:active {
+  transform: scale(0.97);
+}
+.btn:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-accent:disabled,
+.btn-ghost:disabled,
+.btn-buy:disabled,
+.btn-sell:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  font-weight: 500;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #0a0e1a;
+  box-shadow: 0 0 0 1px var(--accent), 0 4px 16px var(--accent-dim);
+}
+.btn-accent:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow: 0 0 0 1px var(--accent), 0 6px 24px var(--accent-dim);
+}
+
+.btn-secondary {
+  background: rgba(247, 247, 247, 0.10);
+  color: var(--text);
+  border-color: transparent;
+  font-weight: 300;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(247, 247, 247, 0.16);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--card-hover);
+}
+
+.btn-buy {
+  background: var(--buy);
+  color: white;
+}
+.btn-buy:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.btn-sell {
+  background: var(--sell);
+  color: white;
+}
+.btn-sell:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+/* ============================================================
+   INPUTS
+   ============================================================ */
+.input {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.625rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.input::placeholder {
+  color: var(--text-dim);
+}
+.input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+.header-bg {
+  background: rgba(10, 14, 26, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: var(--border);
+}
+
+[data-theme="light"] .header-bg {
+  background: rgba(248, 250, 252, 0.85);
+}
+
+.nav-item {
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+}
+.nav-item:hover {
+  background: var(--card-hover);
+  color: var(--text);
+}
+.nav-item.active {
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+  font-weight: 600;
+}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
+}
+.stat-card:hover {
+  border-color: var(--text-dim);
+}
+
+.fee-badge {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.progress-bar {
+  background: var(--border);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+.tab-active {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.chip {
+  background: var(--card-hover);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--primary);
+}
+
+/* ============================================================
+   CONTENT BLOCKS
+   The reference (petra.app) does not leave important text as loose
+   paragraphs on the page background — it groups each idea into a bordered
+   block with a small kicker, a heading and a body. These are the pieces.
+   ============================================================ */
+.content-block {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.content-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* The network line, green while this build points at testnet, so a test coin is
+   never mistaken for a real one. Two classes so it wins over `.content-kicker`
+   above, and the palette's own positive green: the Aptos mint (#D5F9D3) is
+   lighter than body text and would read as white, not as green. */
+.content-kicker.kicker-testnet {
+  color: var(--buy);
+  font-weight: 600;
+}
+.content-title {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-top: 0.375rem;
+}
+.content-body {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  margin-top: 0.5rem;
+}
+.content-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+/* A block that carries a number rather than prose. */
+.content-figure {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-top: 0.25rem;
+}
+
+/* ============================================================
+   ENTRY TILES
+   The first thing on the home page: the four destinations as large blocks
+   rather than a row of footer links.
+   ============================================================ */
+.entry-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 1.5rem;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+}
+/* A hairline that draws in from the left on hover. */
+.entry-tile::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: var(--text);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.entry-tile:hover {
+  border-color: var(--text-dim);
+  background: var(--card-hover);
+  transform: translateY(-3px);
+}
+.entry-tile:hover::after {
+  transform: scaleX(1);
+}
+.entry-tile-title {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-top: 0.5rem;
+}
+
+/* Ticker strip — the marquee track itself is defined further up. */
+.ticker {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  padding: 0.75rem 0;
+}
+.ticker .marquee-track > span {
+  padding: 0 1.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px var(--primary-glow); }
+  50% { box-shadow: 0 0 40px var(--primary-glow); }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* A button with something to collect: the fee panel's claim buttons light up
+   when the chain says there is an amount waiting, so nobody has to hunt for it. */
+@keyframes claimGlow {
+  0%, 100% { box-shadow: 0 0 0 1.5px rgba(213, 249, 211, 0.5), 0 0 16px rgba(213, 249, 211, 0.28); }
+  50% { box-shadow: 0 0 0 2px rgba(213, 249, 211, 0.9), 0 0 32px rgba(213, 249, 211, 0.5); }
+}
+
+/* A claim button with an amount waiting takes the Aptos green itself, not
+   only the ring: the colour is the state, and it is only there when the chain
+   says there is something to collect. */
+.btn-buy.claimable {
+  background: var(--aptos);
+  border-color: var(--aptos);
+  color: #0b1a12;
+}
+
+.claimable {
+  position: relative;
+  animation: claimGlow 2.2s ease-in-out infinite;
+}
+
+.claimable::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+/* Stagger delays */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+
+/* Scroll-triggered reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Marquee strip */
+.marquee-track {
+  display: flex;
+  animation: marquee 30s linear infinite;
+  width: max-content;
+}
+
+/* ============================================================
+   UTILITY OVERRIDES
+   ============================================================ */
+.text-balance {
+  text-wrap: balance;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ============================================================
+   HERO BLOCKS — Petra-style modular typography
+   ============================================================ */
+
+.hero-block {
+  display: inline-flex;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 5vw, 5rem);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  border: 3px solid var(--text);
+  background: var(--bg);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.hero-block-filled {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.hero-block-powder {
+  background: #BADBEE;
+  border-color: #BADBEE;
+  color: #0F0E0B;
+}
+
+.hero-block-mint {
+  background: #DAF6D4;
+  border-color: #DAF6D4;
+  color: #0F0E0B;
+}
+
+.hero-block-outline {
+  background: transparent;
+  border: 2px dashed var(--text-dim);
+  color: var(--text);
+}
+
+.hero-block-sand {
+  background: #CCC5A3;
+  border-color: #CCC5A3;
+  color: #0F0E0B;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-rise-in {
+  opacity: 0;
+  animation: riseIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-in {
+    animation: none;
+    opacity: 1;
+  }
+  /* Keep the "there is something to claim" ring, drop the pulsing. */
+  .claimable {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(213, 249, 211, 0.7);
+  }
+}
+
+.bg-glow {
+  background: radial-gradient(ellipse 80% 50% at 50% -20%, var(--primary-glow), transparent);
+}
+
+.bg-glow-accent {
+  background: radial-gradient(ellipse 60% 40% at 80% 20%, var(--accent-dim), transparent);
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   ADDITIONAL UTILITIES
+   ============================================================ */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  border-color: var(--text-dim);
+}
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.text-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.text-body {
+  font-family: var(--font-sans);
+}
+
+.text-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Headings previously used a serif. The reference has no serif, so this now
+   resolves to the Expanded display cut — one change instead of editing every
+   heading in every page. */
+.font-serif {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Button variants are defined once in the BUTTONS section above. */
+
+/* Petra-style modular typography blocks */
+.mod-block {
+  display: inline-block;
+  padding: 0.15em 0.5em;
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Legacy compatibility */
+.panel-warm {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.input-warm {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.625rem 1rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+}
+.input-warm:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.input-warm::placeholder {
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   FORM FIELDS
+   A field is ONE box. The caption and the input live inside it, so a single
+   value shows as a single control.
+
+   Before this, the caption and the input were two stacked rectangles with a
+   gap between them, which read as two separate fields. The resets below are
+   deliberate: they pin the caption and the control to a flat, borderless
+   appearance so no other rule can box them again.
+   ============================================================ */
+.field {
+  display: block;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6875rem 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: text;
+}
+.field:hover {
+  border-color: var(--text-dim);
+}
+.field:focus-within {
+  border-color: var(--text-dim);
+  box-shadow: 0 0 0 3px rgba(247, 247, 247, 0.06);
+}
+.field-label {
+  display: block;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-bottom: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* The caption is the name of the field, so it reads brighter than the
+     placeholder inside it — otherwise the two look like the same kind of text. */
+  color: var(--text);
+  opacity: 0.85;
+}
+.field > input,
+.field > textarea,
+.field > select {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  box-shadow: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.field > textarea {
+  resize: none;
+}
+.field > input::placeholder,
+.field > textarea::placeholder {
+  color: var(--text-dim);
+}
+.field.is-error {
+  border-color: var(--sell);
+}
+
+/* ============================================================
+   HERO ATMOSPHERE
+   Light and film behind the first screen, in the register the
+   reference site uses: one soft haze, a grid that fades into the
+   dark, film grain, and a slow sweep of light.
+
+   Everything is transform/opacity only, so the compositor owns
+   the work and the layout never moves. The palette stays
+   monochrome on purpose: the surface carries no brand hue.
+   ============================================================ */
+
+.atmos {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.atmos-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  background: radial-gradient(circle at 50% 50%, rgba(247, 247, 247, 0.1), transparent 68%);
+  will-change: transform;
+}
+.atmos-orb-1 {
+  width: 52vw; height: 52vw; left: -6%; top: -24%;
+  animation: orb-a 30s ease-in-out infinite alternate;
+}
+.atmos-orb-2 {
+  width: 38vw; height: 38vw; right: -6%; top: -10%; opacity: 0.8;
+  animation: orb-b 36s ease-in-out infinite alternate;
+}
+.atmos-orb-3 {
+  width: 30vw; height: 30vw; left: 32%; top: 24%; opacity: 0.5;
+  animation: orb-c 42s ease-in-out infinite alternate;
+}
+
+@keyframes orb-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(7%, 9%, 0) scale(1.15); }
+}
+@keyframes orb-b {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to   { transform: translate3d(-9%, 6%, 0) scale(1); }
+}
+@keyframes orb-c {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to   { transform: translate3d(4%, -8%, 0) scale(1.12); }
+}
+
+/* The grid, faded at the edges so it reads as depth rather than graph paper. */
+.atmos-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(247, 247, 247, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 247, 247, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 65% 55% at 50% 0%, #000 8%, transparent 72%);
+  mask-image: radial-gradient(ellipse 65% 55% at 50% 0%, #000 8%, transparent 72%);
+}
+
+/* Film grain. A little texture over flat dark is what stops it reading as empty. */
+.atmos-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+
+/* A soft light that follows the pointer across the first screen. */
+.atmos-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(247, 247, 247, 0.07),
+    transparent 72%
+  );
+}
+.hero-lit .atmos-light {
+  opacity: 1;
+}
+
+/* One slow sweep of light down the hero. */
+.atmos-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(247, 247, 247, 0.32), transparent);
+  animation: scan-down 11s linear infinite;
+}
+@keyframes scan-down {
+  0%   { transform: translateY(-2vh); opacity: 0; }
+  12%  { opacity: 0.5; }
+  88%  { opacity: 0.5; }
+  100% { transform: translateY(102vh); opacity: 0; }
+}
+
+/* A coin row is a row on desktop and a card on a phone. In both cases the whole
+   thing should open the coin, not just the name: stretching the link over its
+   nearest positioned ancestor covers the row without wrapping every cell in an
+   anchor. */
+.coin-table tbody > tr {
+  position: relative;
+}
+.coin-table td:nth-child(2) a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ============================================================
+   WALLET CONNECT ROW
+   ============================================================ */
+
+/* The sidebar's wallet slot is one row: the Aptos mark, the chain name, and a
+   Connect pill at the end. Header.tsx paints a copy of this row before the
+   wallet chunk arrives (its `loading` render cannot receive `collapsed`), so the
+   two have to measure the same. The fixed min-height is the part that matters:
+   without it the bottom of the sidebar grew by a few pixels and changed its
+   label a moment after the page opened, which is what read as the button
+   jumping on arrival. */
+.wallet-connect-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+
+/* The row, plus the message under it when a connect attempt has something to
+   say. One wrapper keeps the two together wherever the button is used: the
+   sidebar column and the centered panel on the create page. */
+.wallet-connect-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* The Aptos mark, worn as the badge itself rather than set inside a box.
+   It used to be a 1.25rem logo centred in a 1.75rem rounded SQUARE with its own
+   border, which drew two frames around one small circle and, at 20px, merged
+   the mark's bands into a white blob that read as a letter "N". The circular
+   logo now fills the slot: one frame, and 28px to draw the mark in. */
+.wallet-mark {
+  display: flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+.wallet-mark img {
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+.wallet-mark-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+/* The pill. The reference puts Connect in a fully rounded capsule while the rest
+   of the app is 2px; this one control follows the reference. */
+.wallet-connect {
+  flex: 0 0 auto;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+}
+
+/* Connected: the account panel's trigger, and Log out beside it. Same row, same
+   height as the connect row, so the session restored by autoConnect does not
+   move the bottom of the sidebar when it lands. */
+.wallet-account {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.wallet-account:hover {
+  color: var(--primary-hover);
+}
+
+.wallet-logout {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.wallet-logout:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+  background: var(--card-hover);
+}
+
+/* Set by Header on `.app-sidebar`. The two spans above are always rendered, so
+   this is what hides them when the sidebar is narrow. */
+.app-sidebar[data-collapsed="true"] .wallet-label {
+  display: none;
+}
+
+/* ============================================================
+   MOBILE
+   On a phone the sidebar becomes a bar along the bottom so the
+   page keeps the full width. A 16rem sidebar on a 390px screen
+   left almost nothing for the content.
+   ============================================================ */
+
+/* The phone-only testnet strip. Off everywhere else: the sidebar carries the
+   same warning on a wide screen. */
+.net-warn-strip {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* The flex column stops applying: the bar is pinned to the viewport. */
+  .app-sidebar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 50;
+    width: 100% !important;
+    height: 3.75rem;
+    flex-direction: row;
+    align-items: stretch;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* The brand row and the collapse toggle do not fit. The network readout goes
+     too, but that is handled below by the "holds no button" rule. */
+  .sidebar-brand,
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .app-sidebar nav {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0.125rem;
+    padding: 0 0.375rem;
+    overflow: visible;
+  }
+  .app-sidebar nav a {
+    margin: 0;
+    flex-direction: column;
+    gap: 0.0625rem;
+    padding: 0.375rem 0.5rem;
+  }
+  .nav-label {
+    display: block;
+    font-size: 0.625rem;
+    line-height: 1;
+  }
+
+  /* The wallet sits at the end of the bar. */
+  .sidebar-wallet {
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem 0 0;
+    border-top: 0;
+    overflow: hidden;
+  }
+  .sidebar-wallet > div:not(.w-52):not(.net-warn) {
+    margin: 0;
+    max-width: 9rem;
+  }
+  /* Anything in the wallet area that holds no button is a label or the "not
+     detected" note, both taller than this bar. `:has()` keeps the wrapper that
+     actually contains the connect button, and everything inside the testnet
+     warning, the wallet sheet or a connect message stays as it is.
+
+     The connect message needs the `:not(.wallet-connect-err)` escape hatch: this
+     rule out-specifies the `.sidebar-wallet .text-red-400` block below (five
+     class-level selectors against two), so without it the message stayed hidden
+     and a failed tap produced no answer at all, measured 0x0 on a 390px
+     viewport. */
+  .sidebar-wallet
+    :is(div, span, p, a):not(:has(button)):not(button):not(.net-warn):not(.net-warn *):not(.w-52):not(.w-52 *):not(.wallet-connect-err)
+  {
+    display: none;
+  }
+  /* The wallet row and the connect wrap are laid out as a centred row. The
+     warning is excluded: HeaderWallet renders it as a direct child (its JSX is a
+     fragment), so `.sidebar-wallet > div:not(.w-52)` matched it at (0,2,1) and
+     out-specified `.sidebar-wallet .net-warn { display: none }` at (0,2,0).
+     The result was the phone showing the strip AND a second copy of the
+     sentence squeezed into the wallet slot, clipped by the bar, over Log out.
+     Measured on a 390x844 viewport with the wallet connected on Mainnet,
+     2026-10-13. */
+  .sidebar-wallet > div:not(.w-52):not(.net-warn) {
+    display: flex;
+    align-items: center;
+  }
+  .sidebar-wallet .btn-primary {
+    font-size: 0.6875rem;
+    padding: 0.4rem 0.6rem;
+    white-space: nowrap;
+  }
+  /* The connected row shares this bar with the nav, so the account label shrinks
+     and Log out stays small enough to fit beside it. */
+  .sidebar-wallet .wallet-account,
+  .sidebar-wallet .wallet-account span {
+    font-size: 0.6875rem;
+  }
+  .sidebar-wallet .wallet-logout {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.6875rem;
+  }
+
+  /* --- fee per coin, on one card width ----------------------------------- */
+
+  /* Each row keeps a 208px name column and a metrics grid whose minimum is
+     416px, so on a phone the third column (Coin share, Fees) ran past the card
+     edge and the figures were cut. The name now takes the first line and the
+     six figures sit three across the card's own width; nothing is dropped. */
+  .stat-coin-name {
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+  }
+  .stat-coin-metrics {
+    flex: 1 1 100%;
+    min-width: 0 !important;
+    /* Three across leaves 92px a cell, and "Buyback & burn" (101px) or a long
+       fee like "0.0974575 APT" (94px) then truncate. Two across gives each
+       figure 154px, so every value on this page is shown whole. */
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* A value longer than the cell still wraps rather than being cut: nothing on
+     this page is allowed to be half-shown. */
+  .stat-coin-metrics > * > :nth-child(2) {
+    white-space: normal !important;
+    text-overflow: clip;
+  }
+
+  /* --- the board toolbar, wrapped ---------------------------------------- */
+
+  /* The toolbar carries the view toggle, the search box and four filters. The
+     content adds up to about 620px inside a 342px row, so the last filter was
+     cut off the side of the screen. It wraps now, the two separators go (they
+     are vertical dividers and stop meaning anything once the row wraps), and
+     the search box takes a line of its own. */
+  .board-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .board-toolbar button {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .board-sorts {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 0.25rem;
+  }
+  /* Four filters across the full row, the same width each: they read as one
+     control instead of tags of four different sizes. */
+  .board-sorts button {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+  }
+  /* The phone always draws cards, so the toggle has nothing to switch. */
+  .board-views {
+    display: none;
+  }
+  .board-search {
+    order: 9;
+    width: 100%;
+  }
+  .board-toolbar > [aria-hidden],
+  .board-sorts > [aria-hidden] {
+    display: none;
+  }
+
+  /* --- the trade and holder lists, as two-line rows ---------------------- */
+
+  /* Five columns (four for holders) cannot fit a phone: measured on a 390px
+     viewport the table is 300px wide, so every column is 60px and a price like
+     "0.00001244 APT" is 101px. The text was not clipped, it spilled into the
+     next column, and the amount wrapped under the trader's name. Each row now
+     runs on two lines: side, trader and age on top, amount and price below.
+     The headings go: every value already carries its own unit or time. */
+  .trade-head,
+  .holder-head {
+    display: none;
+  }
+  .trade-row,
+  .holder-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+  .trade-row > :nth-child(1) {
+    grid-area: 1 / 1;
+  }
+  /* The trader shares its line with the side and the age, so a long display
+     name truncates itself instead of pushing into the price. */
+  .trade-row > :nth-child(2) {
+    grid-area: 1 / 2;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .trade-row > :nth-child(3) {
+    grid-area: 2 / 1 / 3 / 3;
+    text-align: left;
+  }
+  .trade-row > :nth-child(4) {
+    grid-area: 2 / 3 / 3 / 4;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .trade-row > :nth-child(5) {
+    grid-area: 1 / 3;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .holder-row > :nth-child(1) {
+    grid-area: 1 / 1;
+  }
+  .holder-row > :nth-child(2) {
+    grid-area: 1 / 2;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .holder-row > :nth-child(3) {
+    grid-area: 2 / 2 / 3 / 4;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .holder-row > :nth-child(4) {
+    grid-area: 1 / 3;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* --- the coin table, as cards ------------------------------------------ */
+
+  /* Seven columns cannot fit a phone. Each row becomes a card: the coin on top
+     and its numbers as label/value lines below, so nothing collides and nothing
+     is pushed off the side. */
+  .coin-table-wrap {
+    overflow: visible;
+  }
+  .coin-table,
+  .coin-table tbody,
+  .coin-table tr,
+  .coin-table td {
+    display: block;
+    width: 100%;
+  }
+  .coin-table thead {
+    display: none;
+  }
+  .coin-table tbody > tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: 0.75rem 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+  .coin-table td {
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  /* The row number is noise once each row is its own card. */
+  .coin-table td:first-child {
+    display: none;
+  }
+  .coin-table td:nth-child(2) {
+    margin-bottom: 0.5rem;
+  }
+  /* Numbers: the column heading becomes a label on the same line. */
+  .coin-table td:nth-child(n + 3) {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-top: 0.2rem !important;
+  }
+  .coin-table td:nth-child(n + 3)::before {
+    flex: 0 0 auto;
+    color: var(--text-dim);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  /* The fee column is a cell of its own, so the numbers start one along: the
+     labels follow the same offsets as the table's own columns. */
+  .coin-table td:nth-child(3)::before { content: "Fee"; }
+  .coin-table td:nth-child(4)::before { content: "Price"; }
+  .coin-table td:nth-child(5)::before { content: "MCap"; }
+  .coin-table td:nth-child(6)::before { content: "Volume"; }
+  .coin-table td:nth-child(7)::before { content: "Trades"; }
+  .coin-table td:nth-child(8)::before { content: "Curve"; }
+  /* The curve cell holds a bar or a link, so it stacks rather than aligns. */
+  .coin-table td:nth-child(8) {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding-top: 0.5rem !important;
+  }
+
+  /* --- the creator table, as cards --------------------------------------- */
+
+  /* Same treatment as the coin table, with this table's own labels. Borrowing
+     `.coin-table` here labelled the columns by position, so it called a
+     creator's "Sold" a "Price" and their "Pending" an "MCap". */
+  .creator-table,
+  .creator-table tbody,
+  .creator-table tr,
+  .creator-table td {
+    display: block;
+    width: 100%;
+  }
+  .creator-table {
+    min-width: 0 !important;
+  }
+  .creator-table thead {
+    display: none;
+  }
+  .creator-table tbody > tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: 0.75rem 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+  .creator-table td {
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  /* The coin leads the card; its own numbers become label/value lines. */
+  .creator-table td:first-child {
+    margin-bottom: 0.5rem;
+  }
+  .creator-table td:nth-child(n + 2) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-top: 0.25rem !important;
+  }
+  /* Label left, figure right: a column of values that lines up, instead of both
+     halves floating in the middle of the row. */
+  .creator-table td:nth-child(n + 2) > * {
+    white-space: nowrap;
+  }
+  .creator-table td:nth-child(n + 2)::before {
+    flex: 0 0 auto;
+    color: var(--text-dim);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .creator-table td:nth-child(2)::before { content: "Fee"; }
+  .creator-table td:nth-child(3)::before { content: "Sold"; }
+  .creator-table td:nth-child(4)::before { content: "Pending"; }
+  .creator-table td:nth-child(5)::before { content: "Created"; }
+
+  /* The testnet warning is a 240px box with a button, which cannot live inside
+     the 60px nav bar, so on a phone it becomes a full-width strip above the bar.
+
+     It is the copy in NetworkStrip, outside the sidebar. The sidebar's own copy
+     is hidden here: that one sat inside the wallet slot, whose child rules
+     (`max-width: 9rem`) outrank `.sidebar-wallet .net-warn` and squeezed the box
+     into a column of single words that ran down over the page — reported as a
+     broken layout on mobile, 2026-10-12. At the top level of the shell there is
+     no such ancestor, so the strip is simply as wide as the viewport. */
+  .sidebar-wallet .net-warn {
+    display: none;
+  }
+  .net-warn-strip {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 3.75rem;
+    z-index: 55;
+    /* Opaque: it floats over the page, and a see-through strip mixed with the
+       charts underneath looked broken. */
+    background: var(--bg-elevated);
+    border-top: 1px solid rgba(234, 179, 8, 0.45);
+  }
+  .net-warn-strip .net-warn {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+  }
+  /* The in-page copy of the same warning would say the same thing twice. */
+  .page-warn {
+    display: none;
+  }
+
+  /* The wallet panel is a 208px dropdown sitting beside a 16rem sidebar on
+     desktop. A phone has neither room nor sidebar, so it becomes a sheet above
+     the nav bar: full width, opaque, scrollable, and on top of everything. */
+  .sidebar-wallet .w-52 {
+    position: fixed;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(3.75rem + 0.5rem);
+    width: auto;
+    max-width: none;
+    max-height: min(70vh, 30rem);
+    overflow-y: auto;
+    z-index: 70;
+  }
+  /* The sentence takes the leftover width; the button keeps its own. */
+  .net-warn-strip .net-warn > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    font-size: 0.75rem;
+  }
+  .net-warn-strip .net-warn > button {
+    flex: 0 0 auto;
+    padding: 0.35rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  /* --- wallet messages --------------------------------------------------- */
+
+  /* Whatever the connect flow wants to say floats above the bar. Hiding it, as
+     this first did, left a tap with no answer at all. */
+  .sidebar-wallet .text-red-400 {
+    display: block;
+    position: absolute;
+    right: 0.5rem;
+    bottom: calc(100% + 0.4rem);
+    z-index: 60;
+    width: max-content;
+    max-width: min(86vw, 18rem);
+    text-align: right;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.4rem 0.55rem;
+  }
+
+  /* Room under the content so the bar never covers the last row. */
+  .app-main {
+    padding-bottom: 4.25rem;
+  }
+}
+
+/* ============================================================
+   FEES & STATS
+   ============================================================ */
+
+/* A soft neutral wash behind the page, so the figures sit on something. */
+.aurora {
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(247, 247, 247, 0.055), transparent 70%),
+    radial-gradient(40% 80% at 85% 10%, rgba(247, 247, 247, 0.03), transparent 70%);
+  filter: blur(6px);
+}
+
+/* Cards that lift and catch a little light on hover. */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(247, 247, 247, 0.22);
+}
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(247, 247, 247, 0.05) 50%,
+    transparent 65%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.stat-card:hover::after {
+  animation: sheen 0.9s ease;
+}
+@keyframes sheen {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(230%);
+  }
+}
+
+/* The faint corner light inside a KPI card. */
+.stat-glow {
+  position: absolute;
+  inset: -50% 40% 55% -25%;
+  background: radial-gradient(circle at 30% 35%, rgba(247, 247, 247, 0.075), transparent 62%);
+  pointer-events: none;
+}
+
+/* Settles a block into place on first paint. */
+.rise {
+  animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The live indicator. */
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--text);
+  box-shadow: 0 0 0 3px rgba(247, 247, 247, 0.14);
+  animation: livePulse 1.8s ease-in-out infinite;
+}
+.live-dot-idle {
+  animation-duration: 3.6s;
+  opacity: 0.5;
+}
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.78);
+  }
+}
+
+/* Loading placeholders. */
+.skeleton {
+  background: var(--card-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* ============================================================
+   HOW IT WORKS
+   Three steps with a rail that draws itself and a sketch per step. The section
+   is visible by default so the page still reads with scripting off; the script
+   arms the animation on mount ([data-state="armed"]) and the observer releases
+   it ([data-state="in"]). One attribute drives everything inside.
+   ============================================================ */
+.steps {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+/* The rail the three dots sit on, above the cards on wider screens. */
+.steps-rail {
+  display: none;
+}
+@media (min-width: 768px) {
+  .steps-rail {
+    display: block;
+    position: absolute;
+    top: -1.75rem;
+    left: 1.75rem;
+    right: 1.75rem;
+    height: 1px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .steps-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--text), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+  }
+  [data-state="in"] .steps-rail::after {
+    transform: scaleX(1);
+  }
+}
+.step-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  padding: 1.75rem;
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  transition-delay: calc(var(--i, 0) * 130ms);
+}
+[data-state="armed"] .step-card {
+  opacity: 0;
+  transform: translateY(22px);
+}
+[data-state="in"] .step-card {
+  opacity: 1;
+  transform: none;
+}
+.step-card:hover {
+  border-color: var(--text-dim);
+  transform: translateY(-4px);
+}
+/* A sheen that crosses the card on hover. */
+.step-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.055) 48%,
+    transparent 62%
+  );
+  transform: translateX(-70%);
+  transition: transform 0.9s ease;
+}
+.step-card:hover::after {
+  transform: translateX(70%);
+}
+.step-dot {
+  display: none;
+}
+@media (min-width: 768px) {
+  .step-dot {
+    display: block;
+    position: absolute;
+    top: -1.75rem;
+    left: 1.75rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--text-dim);
+    transform: translateY(-50%) scale(0.4);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(0.25s + var(--i, 0) * 130ms);
+  }
+  [data-state="in"] .step-dot {
+    transform: translateY(-50%) scale(1);
+  }
+}
+.step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+}
+.step-title {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.step-body {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* The sketch in each card: drawn by the reveal, not shown flat. */
+.step-art {
+  display: block;
+  height: 64px;
+  margin-bottom: 1.5rem;
+}
+.step-art svg {
+  width: 100%;
+  height: 64px;
+  overflow: visible;
+}
+.step-art .art-line {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+}
+[data-state="in"] .step-art .art-line {
+  stroke-dashoffset: 0;
+}
+.step-art .art-base {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.step-art .art-core {
+  fill: var(--text-dim);
+}
+.step-art .art-bar {
+  fill: var(--text-dim);
+  opacity: 0.25;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0.08);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1s, opacity 0.8s ease 1s;
+}
+[data-state="in"] .step-art .art-bar {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.step-art .art-dot {
+  fill: var(--text);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.4s ease 1.15s;
+}
+[data-state="in"] .step-art .art-dot {
+  opacity: 1;
+}
+.step-art .art-ring {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: artPulse 2.6s ease-out infinite;
+}
+@keyframes artPulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* What a graduated coin is today, and what it becomes next. */
+.after-band {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+@media (min-width: 768px) {
+  .after-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+.after-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  padding: 1.5rem;
+  opacity: 1;
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s,
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
+}
+
+/* The testnet footnote under the graduation panels: quieter than the body copy,
+   and full width under both panels rather than inside one of them. */
+.after-note {
+  margin: 20px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+  max-width: 60ch;
+}
+[data-state="armed"] .after-panel {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-state="in"] .after-panel {
+  opacity: 1;
+  transform: none;
+}
+.after-panel.is-next {
+  border-style: dashed;
+  background: transparent;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.28rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.status-pill.is-live {
+  color: var(--buy);
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: livePulse 2s ease-in-out infinite;
+}
+.after-title {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0.9rem 0 0.5rem;
+}
+.after-body {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* One exception, and it is deliberate: the hop on the Aptos mark in the
+     headline. The owner asked for it by name, it is a single small mark rather
+     than the words, and it travels about a tenth of the type size. With the rule
+     above applied it would freeze after a single 0.01ms pass, which reads as a
+     headline with a dead logo in it. Everything else still stops.
+     Reported 2026-10-13: an animation that was in the code and never ran. */
+  .hero-o {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

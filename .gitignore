@@ -1,0 +1,20 @@
+# Build output and caches
+node_modules/
+.next/
+out/
+out-*/
+build/
+target/
+*.tsbuildinfo
+
+# Secrets — never part of this repository
+.aptos/
+.env
+.env.*
+*.pem
+*.key
+keys.env
+.uptop-keys.env
+
+# Editor and OS noise
+.DS_Store
